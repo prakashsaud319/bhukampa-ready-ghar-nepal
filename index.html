@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bhukampa-Ready Ghar — Earthquake-Safe Home Checker for Nepal</title>
+<meta name="description" content="A homeowner earthquake-risk screening and retrofit-planning tool for houses in Nepal. Visual house builder, transparent scoring, prioritized retrofit checklist. Screening only — not a safety certification.">
+<style>
+  :root{
+    --bg:#f6f1e7; --card:#fffdf8; --ink:#26303a; --muted:#68737d; --line:#e5dcc9;
+    --brand:#b33a2b; --brand2:#e07b39; --teal:#14655c; --amber:#b97d10; --red:#b3261e;
+    --green:#1e7d46; --chip:#f1e8d5; --radius:16px;
+    --shadow:0 2px 10px rgba(60,45,20,.08),0 10px 30px rgba(60,45,20,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+  header.top{background:linear-gradient(135deg,#8f2a1e,#b33a2b 55%,#e07b39);color:#fff;padding:22px 0 18px;margin-bottom:18px}
+  header.top .wrap{padding-bottom:0}
+  .toprow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+  h1{font-size:clamp(24px,5vw,38px);margin:0;line-height:1.15}
+  .subtitle{margin:6px 0 0;opacity:.94;max-width:640px;font-size:15px}
+  .langtoggle{display:flex;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);border-radius:999px;overflow:hidden;flex:none}
+  .langtoggle button{appearance:none;border:0;background:transparent;color:#fff;font:inherit;font-weight:700;padding:10px 18px;min-height:44px;cursor:pointer}
+  .langtoggle button[aria-pressed="true"]{background:#fff;color:var(--brand)}
+  .disclaimer{background:#fff3d6;border:1.5px solid #e3b93c;border-radius:var(--radius);padding:12px 16px;margin:0 0 18px;font-size:14.5px}
+  .disclaimer strong{color:#7a5b00}
+  .presets{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px;align-items:center}
+  .presets .plabel{font-weight:700;font-size:14px;color:var(--muted);width:100%}
+  .preset{appearance:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;min-height:44px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;box-shadow:var(--shadow)}
+  .preset:hover{border-color:var(--brand2)}
+  .preset[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .grid{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+  @media(min-width:920px){.grid{grid-template-columns:minmax(340px,5fr) 7fr}.visualcol{position:sticky;top:16px}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:18px}
+  .card h2{margin:0 0 12px;font-size:19px}
+  .card h3{margin:18px 0 8px;font-size:16px}
+  .housebox{background:linear-gradient(180deg,#dceef7 0%,#f3ecd9 78%);border:1px solid var(--line);border-radius:12px;padding:8px}
+  .housebox svg{display:block;width:100%;height:auto}
+  .scorerow{display:flex;gap:16px;align-items:center;margin-top:16px;flex-wrap:wrap}
+  .dial{flex:none;width:104px;height:104px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:800}
+  .dial .grade{font-size:40px;line-height:1}
+  .dial .score{font-size:13px;font-weight:600;opacity:.95}
+  .gradeA{background:var(--green)} .gradeB{background:#4c9a4c} .gradeC{background:var(--amber)} .gradeD{background:#d35400} .gradeE{background:var(--red)}
+  .gradetext{flex:1;min-width:180px}
+  .gradetext .glabel{font-size:20px;font-weight:800;margin:0}
+  .gradetext .gdesc{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+  .meter{height:12px;background:#eadfc6;border-radius:999px;overflow:hidden;margin-top:14px}
+  .meter>div{height:100%;border-radius:999px;transition:width .35s ease}
+  .field{margin-bottom:18px}
+  .field label.flabel{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+  .field .hint{font-size:13px;color:var(--muted);margin:0 0 8px}
+  .seg{display:flex;flex-wrap:wrap;gap:8px}
+  .seg button{appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;min-height:44px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+  select{width:100%;font:inherit;font-size:15px;padding:11px 12px;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  select:focus,.seg button:focus-visible,.preset:focus-visible,button:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+  .breakdown{list-style:none;margin:0;padding:0}
+  .breakdown li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+  .breakdown li:last-child{border-bottom:0}
+  .breakdown .pts{font-weight:800;white-space:nowrap}
+  .breakdown .pts.bad{color:var(--red)} .breakdown .pts.ok{color:var(--green)}
+  .breakdown .bar{grid-column:1/-1;height:7px;background:#f0e6cf;border-radius:999px;overflow:hidden}
+  .breakdown .bar>div{height:100%;background:var(--brand2);border-radius:999px}
+  .flags{background:#fdecea;border:1.5px solid #f0b3ad;border-radius:12px;padding:12px 16px;margin-top:14px}
+  .flags h3{margin:0 0 6px;color:var(--red);font-size:15.5px}
+  .flags ul{margin:0;padding-left:20px;font-size:14.5px}
+  .noflags{background:#e7f4ec;border:1.5px solid #a9d6ba;border-radius:12px;padding:12px 16px;margin-top:14px;font-size:14.5px}
+  .plan-group{margin-bottom:16px}
+  .plan-group>h3{display:flex;align-items:center;gap:8px}
+  .tag{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 10px;color:#fff}
+  .tag.first{background:var(--red)} .tag.next{background:var(--amber)} .tag.eng{background:var(--teal)}
+  .plan-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
+  .plan-item .ptitle{font-weight:800;margin:0 0 4px;font-size:15.5px}
+  .plan-item .pdetail{margin:0;font-size:14.5px;color:#3c4650}
+  .plan-item .pcost{margin:8px 0 0;font-size:13.5px;font-weight:700;color:var(--brand)}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .btn{appearance:none;border:0;border-radius:12px;padding:13px 20px;min-height:48px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;background:var(--brand);color:#fff}
+  .btn.secondary{background:var(--teal)}
+  .btn:active{transform:translateY(1px)}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#26303a;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;font-size:14.5px;opacity:0;transition:all .3s ease;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  footer{color:var(--muted);font-size:13.5px;margin-top:8px}
+  footer a{color:var(--teal);font-weight:700}
+  .small{font-size:13px;color:var(--muted)}
+  ul.tight{margin:6px 0;padding-left:20px;font-size:14.5px}
+  @media print{
+    header.top,.presets,.controlscol,.actions,.toast{display:none!important}
+    body{background:#fff}.wrap{max-width:none}
+    .grid{grid-template-columns:1fr}.visualcol{position:static}
+    .card{box-shadow:none;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="toprow">
+      <div>
+        <h1 data-i18n="title">🏠 Bhukampa-Ready Ghar</h1>
+        <p class="subtitle" data-i18n="subtitle">Earthquake-safe home checker for Nepal — describe your house, see its risk screening live, and get a prioritized retrofit plan.</p>
+      </div>
+      <div class="langtoggle" role="group" aria-label="Language / भाषा">
+        <button type="button" id="langEn" aria-pressed="true">English</button>
+        <button type="button" id="langNe" aria-pressed="false">नेपाली</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="disclaimer" data-i18n="disclaimer"><strong>Honest scope:</strong> This is a homeowner screening and awareness tool based on general earthquake-safe construction principles. It is <strong>not</strong> a structural safety certification and cannot tell you your house is safe. Only a qualified structural engineer who inspects your house can do that.</p>
+
+  <div class="presets" id="presets">
+    <span class="plabel" data-i18n="tryPreset">Try a typical house (one tap):</span>
+    <button type="button" class="preset" data-preset="mahendranagar" aria-pressed="false" data-i18n="preset1">Mahendranagar 2-storey RCC home</button>
+    <button type="button" class="preset" data-preset="darchula" aria-pressed="false" data-i18n="preset2">Darchula stone-masonry home</button>
+    <button type="button" class="preset" data-preset="oldbrick" aria-pressed="false" data-i18n="preset3">Old brick home, shop ground floor</button>
+  </div>
+
+  <div class="grid">
+    <div class="visualcol">
+      <section class="card" aria-label="Your house and score">
+        <h2 data-i18n="yourHouse">Your house</h2>
+        <div class="housebox" id="houseBox" role="img" aria-label="House elevation preview"></div>
+        <div class="scorerow">
+          <div class="dial gradeB" id="dial"><span class="grade" id="gradeLetter">–</span><span class="score" id="scoreNum">– / 100</span></div>
+          <div class="gradetext">
+            <p class="glabel" id="gradeLabel">…</p>
+            <p class="gdesc" id="gradeDesc"></p>
+          </div>
+        </div>
+        <div class="meter" aria-hidden="true"><div id="meterFill" style="width:0%"></div></div>
+        <div id="flagsBox"></div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="breakdownTitle">Why this score? (every factor, no black box)</h2>
+        <ul class="breakdown" id="breakdown"></ul>
+        <p class="small" data-i18n="breakdownNote">Start at 100. Each weakness removes a share of the remaining score, so weaknesses compound — just like in a real earthquake. A factor showing −0 is a strength of your house.</p>
+      </section>
+    </div>
+
+    <div class="controlscol">
+      <section class="card" id="controlsCard">
+        <h2 data-i18n="describeTitle">Describe your house</h2>
+        <div id="controls"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" id="planCard">
+    <h2 data-i18n="planTitle">Your prioritized retrofit plan</h2>
+    <p class="small" data-i18n="costNote">Cost bands are rough 2026 Nepal estimates for a typical house, to help you plan and talk to masons/engineers. Real cost depends on house size, materials and local rates — always get a site estimate.</p>
+    <div id="plan"></div>
+    <div class="actions">
+      <button type="button" class="btn" id="printBtn" data-i18n="printBtn">🖨 Print / save report (PDF)</button>
+      <button type="button" class="btn secondary" id="copyBtn" data-i18n="copyBtn">📋 Copy summary</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="engineerTitle">When to consult a structural engineer</h2>
+    <ul class="tight" id="engineerList"></ul>
+    <p class="small" data-i18n="engineerNote">In Nepal, new house designs need municipal building-permit (naksa pass) approval, and seismic design follows the National Building Code (NBC 105, Seismic Design of Buildings in Nepal, prepared by DUDBC). For an existing house, a licensed structural engineer can do a detailed evaluation and design retrofits. This tool only helps you know what to ask about.</p>
+  </section>
+
+  <footer>
+    <p><span data-i18n="builtBy">Built by Prakash Saud — B.Arch. student at Far-Western University, Mahendranagar, Nepal.</span>
+    <a href="https://www.saudprakash.com.np" target="_blank" rel="noopener">saudprakash.com.np</a> ·
+    <a href="https://www.linkedin.com/in/prakashsaud" target="_blank" rel="noopener">LinkedIn</a></p>
+    <p data-i18n="footerNote">Screening/awareness only — not a structural safety certification. If your house shows diagonal cracks, leaning, or settlement, treat it as urgent and consult an engineer before the next earthquake, not after.</p>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ============ Bhukampa-Ready Ghar ============
+   Screening model: start at 100, each weakness removes a share (weight)
+   of the remaining score. Weights reflect general earthquake-safe
+   construction principles (regular shape, no soft storey, light roof on
+   weak walls is safer, seismic bands tie masonry together, etc.).
+   This is an awareness/screening model, NOT an engineering analysis. */
+
+const I18N = {
+  en:{title:"🏠 Bhukampa-Ready Ghar",
+    subtitle:"Earthquake-safe home checker for Nepal — describe your house, see its risk screening live, and get a prioritized retrofit plan.",
+    disclaimer:"<strong>Honest scope:</strong> This is a homeowner screening and awareness tool based on general earthquake-safe construction principles. It is <strong>not</strong> a structural safety certification and cannot tell you your house is safe. Only a qualified structural engineer who inspects your house can do that.",
+    tryPreset:"Try a typical house (one tap):",
+    preset1:"Mahendranagar 2-storey RCC home",preset2:"Darchula stone-masonry home",preset3:"Old brick home, shop ground floor",
+    yourHouse:"Your house",breakdownTitle:"Why this score? (every factor, no black box)",
+    breakdownNote:"Start at 100. Each weakness removes a share of the remaining score, so weaknesses compound — just like in a real earthquake. A factor showing −0 is a strength of your house.",
+    describeTitle:"Describe your house",planTitle:"Your prioritized retrofit plan",
+    costNote:"Cost bands are rough 2026 Nepal estimates for a typical house, to help you plan and talk to masons/engineers. Real cost depends on house size, materials and local rates — always get a site estimate.",
+    printBtn:"🖨 Print / save report (PDF)",copyBtn:"📋 Copy summary",
+    engineerTitle:"When to consult a structural engineer",
+    engineerNote:"In Nepal, new house designs need municipal building-permit (naksa pass) approval, and seismic design follows the National Building Code (NBC 105, Seismic Design of Buildings in Nepal, prepared by DUDBC). For an existing house, a licensed structural engineer can do a detailed evaluation and design retrofits. This tool only helps you know what to ask about.",
+    builtBy:"Built by Prakash Saud — B.Arch. student at Far-Western University, Mahendranagar, Nepal.",
+    footerNote:"Screening/awareness only — not a structural safety certification. If your house shows diagonal cracks, leaning, or settlement, treat it as urgent and consult an engineer before the next earthquake, not after.",
+    redFlags:"🚩 Red flags in your house",noFlags:"✅ No major red flags from these answers. Keep it that way: maintain the house, and never cut columns or add a floor without an engineer.",
+    doFirst:"Do first",doNext:"Do next",engineerNeeded:"Engineer needed",
+    roughCost:"Rough cost",copied:"Summary copied — paste it anywhere 📋",copyFail:"Copy failed — select the plan text manually.",
+    scoreWord:"Score",gradeWord:"Grade"},
+  ne:{title:"🏠 भूकम्प-तयार घर",
+    subtitle:"नेपालका लागि भूकम्प-सुरक्षित घर जाँच — आफ्नो घरको विवरण दिनुहोस्, जोखिम मूल्याङ्कन तुरुन्त हेर्नुहोस्, र प्राथमिकतासहितको मर्मत/सुदृढीकरण योजना पाउनुहोस्।",
+    disclaimer:"<strong>इमानदार सीमा:</strong> यो घरधनीका लागि प्रारम्भिक जाँच र सचेतना उपकरण हो, सामान्य भूकम्प-सुरक्षित निर्माण सिद्धान्तमा आधारित। यो संरचनात्मक सुरक्षा प्रमाणपत्र <strong>होइन</strong> र तपाईंको घर सुरक्षित छ भन्न सक्दैन। घर निरीक्षण गर्ने योग्य संरचना इन्जिनियरले मात्र त्यो भन्न सक्छन्।",
+    tryPreset:"नमुना घर हेर्नुहोस् (एक ट्याप):",
+    preset1:"महेन्द्रनगरको २ तले RCC घर",preset2:"दार्चुलाको ढुङ्गा-गाह्रो घर",preset3:"पसल भएको पुरानो इँटा घर",
+    yourHouse:"तपाईंको घर",breakdownTitle:"यो स्कोर किन? (हरेक कारण, लुकाइएको छैन)",
+    breakdownNote:"१०० बाट सुरु हुन्छ। हरेक कमजोरीले बाँकी स्कोरको हिस्सा घटाउँछ, त्यसैले कमजोरीहरू थपिँदै जान्छन् — वास्तविक भूकम्पमा जस्तै। −० देखाउने कुरा तपाईंको घरको बलियो पक्ष हो।",
+    describeTitle:"आफ्नो घरको विवरण दिनुहोस्",planTitle:"तपाईंको प्राथमिकता मर्मत योजना",
+    costNote:"खर्च दायरा सामान्य घरका लागि २०२६ का अनुमानित नेपाली खर्च हुन्, योजना बनाउन र मिस्त्री/इन्जिनियरसँग कुरा गर्न सहयोगका लागि। वास्तविक खर्च घरको आकार, सामग्री र स्थानीय दरमा भर पर्छ — सधैं स्थलगत अनुमान लिनुहोस्।",
+    printBtn:"🖨 रिपोर्ट छाप्नुहोस् / PDF राख्नुहोस्",copyBtn:"📋 सारांश कपी गर्नुहोस्",
+    engineerTitle:"संरचना इन्जिनियर कहिले बोलाउने?",
+    engineerNote:"नेपालमा नयाँ घरको नक्सा नगरपालिकाबाट पास (नक्सा पास) गराउनुपर्छ, र भूकम्पीय डिजाइन राष्ट्रिय भवन संहिता (NBC 105, DUDBC द्वारा तयार) अनुसार हुन्छ। बनेको घरका लागि इजाजतप्राप्त संरचना इन्जिनियरले विस्तृत मूल्याङ्कन र सुदृढीकरण डिजाइन गर्न सक्छन्। यो उपकरणले के सोध्ने भनेर मात्र सहयोग गर्छ।",
+    builtBy:"प्रकाश साउदद्वारा निर्मित — सुदूरपश्चिम विश्वविद्यालय, महेन्द्रनगरमा B.Arch. विद्यार्थी।",
+    footerNote:"प्रारम्भिक जाँच/सचेतना मात्र — संरचनात्मक सुरक्षा प्रमाणपत्र होइन। घरमा छड्के चिरा, ढल्काइ वा धसाइ देखिएमा जरुरी मानेर अर्को भूकम्पअघि नै इन्जिनियरलाई देखाउनुहोस्।",
+    redFlags:"🚩 तपाईंको घरका खतरा संकेत",noFlags:"✅ यी उत्तरबाट ठूला खतरा संकेत देखिएनन्। यसरी नै राख्नुहोस्: घर मर्मत गरिरहनुहोस्, पिल्लर कहिल्यै नकाट्नुहोस् र इन्जिनियर बिना तला नथप्नुहोस्।",
+    doFirst:"पहिले गर्नुहोस्",doNext:"त्यसपछि गर्नुहोस्",engineerNeeded:"इन्जिनियर चाहिन्छ",
+    roughCost:"अनुमानित खर्च",copied:"सारांश कपी भयो 📋",copyFail:"कपी भएन — योजना पाठ आफैं छान्नुहोस्।",
+    scoreWord:"स्कोर",gradeWord:"श्रेणी"}
+};
+
+/* Field definitions: key, label en/ne, hint en/ne, options [{v,en,ne,w}]
+   w = share of remaining score removed (0 = strength). */
+const FIELDS = [
+ {key:"storeys",type:"seg",label:{en:"How many storeys?",ne:"कति तला छ?"},hint:{en:"Count every floor people live/work on.",ne:"मान्छे बस्ने/काम गर्ने सबै तला गन्नुहोस्।"},
+  options:[1,2,3,4,5].map(n=>({v:String(n),en:String(n),ne:String(n),w:[0,.02,.06,.11,.17][n-1]}))},
+ {key:"structure",type:"select",label:{en:"Structure type",ne:"संरचनाको प्रकार"},hint:{en:"What holds the house up?",ne:"घरलाई के ले थामेको छ?"},
+  options:[
+   {v:"rcc",en:"RCC frame (columns + beams) / RCC फ्रेम",ne:"RCC फ्रेम (पिल्लर + बिम)",w:0},
+   {v:"brick",en:"Load-bearing brick masonry / इँटाको गाह्रो",ne:"भारवहन इँटा गाह्रो",w:.13},
+   {v:"stone",en:"Stone masonry / ढुङ्गाको गाह्रो",ne:"ढुङ्गा गाह्रो",w:.24},
+   {v:"mixed",en:"Mixed (part RCC, part masonry) / मिसिएको",ne:"मिसिएको (केही RCC, केही गाह्रो)",w:.18}]},
+ {key:"roof",type:"select",label:{en:"Roof type & weight",ne:"छानाको प्रकार र तौल"},hint:{en:"A heavy roof shakes weak walls much harder.",ne:"गह्रौं छानाले कमजोर गाह्रोलाई धेरै हल्लाउँछ।"},
+  options:[
+   {v:"cgi",en:"CGI / tin sheet (light) / जस्तापाता (हल्का)",ne:"जस्तापाता (हल्का)",w:0},
+   {v:"tile",en:"Tile / slate (medium-heavy) / टायल/स्लेट",ne:"टायल / स्लेट (मध्यम-गह्रौं)",w:.09},
+   {v:"slab",en:"RCC slab (heavy) / RCC स्ल्याब (गह्रौं)",ne:"RCC स्ल्याब (गह्रौं)",w:null}]}, /* w depends on structure */
+ {key:"soft",type:"seg",label:{en:"Open ground floor (shops / parking / shutters)?",ne:"भुइँ तला खुला छ (पसल / पार्किङ / सटर)?"},hint:{en:"An open ground floor with heavy walls above is a classic collapse pattern (\"soft storey\").",ne:"माथि गह्रौं गाह्रो र तल खुला तला ढल्ने प्रमुख कारण हो (\"सफ्ट स्टोरी\")।"},
+  options:[{v:"no",en:"No",ne:"छैन",w:0},{v:"yes",en:"Yes — open",ne:"छ — खुला",w:.22}]},
+ {key:"plan",type:"select",label:{en:"Plan shape (from above)",ne:"नक्साको आकार (माथिबाट)"},hint:{en:"Simple rectangles twist far less in shaking.",ne:"साधारण आयताकार घर हल्लाइमा धेरै कम बटारिन्छ।"},
+  options:[
+   {v:"rect",en:"Rectangular / square / आयताकार",ne:"आयताकार / वर्गाकार",w:0},
+   {v:"l",en:"L-shaped / L आकार",ne:"L आकार",w:.08},
+   {v:"t",en:"T-shaped / T आकार",ne:"T आकार",w:.10},
+   {v:"irr",en:"Irregular / many corners / अनियमित",ne:"अनियमित / धेरै कुना",w:.16}]},
+ {key:"regularity",type:"select",label:{en:"Column / wall regularity",ne:"पिल्लर / गाह्रोको नियमितता"},hint:{en:"Do columns and walls line up floor to floor, straight to the foundation?",ne:"पिल्लर र गाह्रो तला-तलामा मिलेर सिधा जगसम्म गएका छन्?"},
+  options:[
+   {v:"reg",en:"Regular — everything lines up / नियमित",ne:"नियमित — सबै मिलेको",w:0},
+   {v:"some",en:"Some offsets between floors / केही नमिलेको",ne:"केही नमिलेको",w:.09},
+   {v:"bad",en:"Irregular — columns on beams, big jumps / अनियमित",ne:"अनियमित — बिममाथि पिल्लर",w:.17}]},
+ {key:"openings",type:"select",label:{en:"Doors & windows (openings)",ne:"ढोका र झ्याल (खुला भाग)"},hint:{en:"Very large openings, or openings right at corners, weaken walls.",ne:"धेरै ठूला वा कुनामै भएका झ्याल-ढोकाले गाह्रो कमजोर बनाउँछन्।"},
+  options:[
+   {v:"normal",en:"Normal size, away from corners / सामान्य",ne:"सामान्य आकार, कुनाबाट टाढा",w:0},
+   {v:"large",en:"Large openings / ठूला झ्याल-ढोका",ne:"ठूला झ्याल-ढोका",w:.08},
+   {v:"vlarge",en:"Very large / at corners / धेरै ठूला वा कुनामा",ne:"धेरै ठूला / कुनामा",w:.14}]},
+ {key:"age",type:"select",label:{en:"Building age",ne:"घरको उमेर"},hint:{en:"Older houses were often built before earthquake-aware practice.",ne:"पुराना घरहरू प्रायः भूकम्प-सचेत अभ्यासअघि बनेका हुन्छन्।"},
+  options:[
+   {v:"new",en:"Under 10 years / १० वर्षभन्दा कम",ne:"१० वर्षभन्दा कम",w:0},
+   {v:"mid",en:"10–25 years / १०–२५ वर्ष",ne:"१०–२५ वर्ष",w:.04},
+   {v:"old",en:"25–40 years / २५–४० वर्ष",ne:"२५–४० वर्ष",w:.08},
+   {v:"vold",en:"Over 40 years / ४० वर्षभन्दा बढी",ne:"४० वर्षभन्दा बढी",w:.13}]},
+ {key:"cracks",type:"select",label:{en:"Visible cracks / damage",ne:"देखिने चिरा / क्षति"},hint:{en:"Diagonal cracks near doors/windows or at corners matter most.",ne:"ढोका/झ्याल नजिक वा कुनामा छड्के चिरा सबैभन्दा महत्त्वपूर्ण हुन्छ।"},
+  options:[
+   {v:"none",en:"No cracks / चिरा छैन",ne:"चिरा छैन",w:0},
+   {v:"hair",en:"Hairline plaster cracks only / मसिना प्लास्टर चिरा",ne:"मसिना प्लास्टर चिरा मात्र",w:.03},
+   {v:"diag",en:"Diagonal cracks near openings/corners / छड्के चिरा",ne:"ढोका-झ्याल/कुना नजिक छड्के चिरा",w:.18},
+   {v:"wide",en:"Wide cracks, leaning or settlement / ठूला चिरा, ढल्काइ",ne:"ठूला चिरा, ढल्काइ वा धसाइ",w:.27}]},
+ {key:"soil",type:"select",label:{en:"Soil & slope",ne:"माटो र भिरालोपन"},hint:{en:"Soft soil amplifies shaking; slopes and riverbanks add landslide/liquefaction risk.",ne:"नरम माटोले हल्लाइ बढाउँछ; भिरालो र नदी किनारमा पहिरोको जोखिम थपिन्छ।"},
+  options:[
+   {v:"firm",en:"Flat, firm ground / समथर, कडा जमिन",ne:"समथर, कडा जमिन",w:0},
+   {v:"soft",en:"Soft soil (clay / filled land) / नरम माटो",ne:"नरम माटो (चिम्ट्याइलो/भरेको)",w:.10},
+   {v:"slope",en:"On a slope / भिरालोमा",ne:"भिरालोमा",w:.12},
+   {v:"river",en:"Riverbank / flood-prone / नदी किनार",ne:"नदी किनार / बाढी क्षेत्र",w:.15}]},
+ {key:"bands",type:"select",label:{en:"Seismic bands / tie beams present?",ne:"भूकम्पीय ब्यान्ड / टाई बिम छ?"},hint:{en:"Continuous RCC bands at plinth, lintel and roof level tie masonry walls together. In RCC frames: proper tie beams at every floor.",ne:"प्लिन्थ, लिन्टेल र छाना तहमा निरन्तर RCC ब्यान्डले गाह्रोलाई बाँध्छ। RCC फ्रेममा हरेक तलामा टाई बिम।"},
+  options:[
+   {v:"yes",en:"Yes — all levels / छ — सबै तहमा",ne:"छ — सबै तहमा",w:0},
+   {v:"partial",en:"Partial / some levels / केही तहमा मात्र",ne:"केही तहमा मात्र",w:.08},
+   {v:"none",en:"None / not sure / छैन / थाहा छैन",ne:"छैन / थाहा छैन",w:null}]}, /* w depends on structure */
+ {key:"anchor",type:"select",label:{en:"Water tank & parapet anchoring",ne:"पानी ट्याङ्की र प्यारापेट बाँधिएको छ?"},hint:{en:"Unanchored tanks and loose parapets fall and kill even when the house stands.",ne:"नबाँधिएको ट्याङ्की र खुकुलो प्यारापेट घर नढले पनि खसेर ज्यान लिन सक्छन्।"},
+  options:[
+   {v:"yes",en:"Both anchored / secured / दुवै बाँधिएको",ne:"दुवै बाँधिएको / सुरक्षित",w:0},
+   {v:"one",en:"One is unanchored / एउटा नबाँधिएको",ne:"एउटा नबाँधिएको",w:.07},
+   {v:"none",en:"Neither anchored / दुवै नबाँधिएको",ne:"दुवै नबाँधिएको",w:.11}]}
+];
+
+const DEFAULT_STATE = {storeys:"2",structure:"rcc",roof:"slab",soft:"no",plan:"rect",regularity:"reg",openings:"normal",age:"new",cracks:"none",soil:"firm",bands:"yes",anchor:"one"};
+
+const PRESETS = {
+  mahendranagar:{storeys:"2",structure:"rcc",roof:"slab",soft:"no",plan:"rect",regularity:"reg",openings:"normal",age:"new",cracks:"none",soil:"firm",bands:"yes",anchor:"yes"},
+  darchula:{storeys:"2",structure:"stone",roof:"tile",soft:"no",plan:"rect",regularity:"some",openings:"normal",age:"mid",cracks:"hair",soil:"slope",bands:"none",anchor:"one"},
+  oldbrick:{storeys:"3",structure:"brick",roof:"slab",soft:"yes",plan:"rect",regularity:"some",openings:"large",age:"old",cracks:"diag",soil:"firm",bands:"none",anchor:"none"}
+};
+
+function optionOf(fieldKey,value){
+  const f=FIELDS.find(x=>x.key===fieldKey);
+  return f.options.find(o=>o.v===value)||f.options[0];
+}
+/* Weight of one answer, including interactions (heavy roof on weak
+   walls, missing bands in masonry, tall masonry). */
+function weightOf(state,key){
+  const opt=optionOf(key,state[key]);
+  if(key==="roof"&&state.roof==="slab") return state.structure==="rcc"?0.02:0.18;
+  if(key==="bands"&&state.bands==="none") return state.structure==="rcc"?0.07:0.17;
+  if(key==="bands"&&state.bands==="partial") return state.structure==="rcc"?0.04:0.08;
+  return opt.w||0;
+}
+function interactionWeights(state){
+  const out=[];
+  const masonry=state.structure!=="rcc";
+  if(masonry&&Number(state.storeys)>=3) out.push({key:"tallmasonry",w:0.07,
+    label:{en:"Tall masonry (3+ storeys without a frame)",ne:"अग्लो गाह्रो घर (फ्रेम बिना ३+ तला)"}});
+  if(state.structure==="stone"&&Number(state.storeys)>=2) out.push({key:"tallstone",w:0.05,
+    label:{en:"2+ storey stone masonry",ne:"२+ तले ढुङ्गा गाह्रो"}});
+  return out;
+}
+/* Returns {score, grade, rows:[{key,label,deduct}]} — pure, testable. */
+function computeScore(state){
+  let remaining=100; const rows=[];
+  for(const f of FIELDS){
+    const w=weightOf(state,f.key);
+    const deduct=remaining*w; remaining-=deduct;
+    rows.push({key:f.key,label:f.label,deduct});
+  }
+  for(const ix of interactionWeights(state)){
+    const deduct=remaining*ix.w; remaining-=deduct;
+    rows.push({key:ix.key,label:ix.label,deduct});
+  }
+  const score=Math.max(1,Math.min(100,Math.round(remaining)));
+  const grade=score>=90?"A":score>=75?"B":score>=60?"C":score>=45?"D":"E";
+  return {score,grade,rows};
+}
+const GRADE_TEXT={
+  A:{en:["Ready","Strong screening result. Maintain it, and get an engineer before any change like adding a floor."],
+     ne:["तयार","राम्रो प्रारम्भिक नतिजा। मर्मत गरिरहनुहोस्, तला थप्ने जस्तो परिवर्तनअघि इन्जिनियरलाई देखाउनुहोस्।"]},
+  B:{en:["Mostly ready","Fairly strong, with a few fixable weaknesses below."],
+     ne:["धेरै हदसम्म तयार","मोटामोटी बलियो, तलका केही कमजोरी सुधार्न सकिन्छ।"]},
+  C:{en:["Improve","Real weaknesses found. Work through the retrofit plan, starting with Do first."],
+     ne:["सुधार चाहिन्छ","वास्तविक कमजोरी भेटिए। 'पहिले गर्नुहोस्' बाट योजना सुरु गर्नुहोस्।"]},
+  D:{en:["High risk","Serious weaknesses. Prioritize the plan and get a structural engineer to inspect."],
+     ne:["उच्च जोखिम","गम्भीर कमजोरी छन्। योजनालाई प्राथमिकता दिनुहोस् र संरचना इन्जिनियरलाई निरीक्षण गराउनुहोस्।"]},
+  E:{en:["Very high risk","Dangerous combination. Treat engineer inspection as urgent — before the next earthquake."],
+     ne:["अत्यन्त उच्च जोखिम","खतरनाक संयोजन। इन्जिनियर निरीक्षण जरुरी मान्नुहोस् — अर्को भूकम्पअघि नै।"]}
+};
+function redFlags(state){
+  const flags=[];const masonry=state.structure!=="rcc";
+  if(state.soft==="yes")flags.push({en:"Soft storey: open ground floor under heavy upper walls — a leading collapse pattern.",
+    ne:"सफ्ट स्टोरी: गह्रौं माथिल्लो गाह्रोमुनि खुला भुइँ तला — ढल्ने प्रमुख कारण।"});
+  if(state.roof==="slab"&&masonry)flags.push({en:"Heavy RCC slab roof on masonry walls without a frame.",
+    ne:"फ्रेम बिना गाह्रोमाथि गह्रौं RCC स्ल्याब छाना।"});
+  if(state.structure==="stone"&&state.bands==="none")flags.push({en:"Stone masonry with no seismic bands tying the walls together.",
+    ne:"गाह्रोलाई बाँध्ने भूकम्पीय ब्यान्ड बिना ढुङ्गा गाह्रो।"});
+  if(state.plan==="irr"||state.regularity==="bad")flags.push({en:"Irregular shape / columns that don't line up — the house will twist in shaking.",
+    ne:"अनियमित आकार / नमिलेका पिल्लर — हल्लाइमा घर बटारिन्छ।"});
+  if(state.cracks==="diag"||state.cracks==="wide")flags.push({en:"Structural-looking cracks already present — the house is telling you something.",
+    ne:"संरचनात्मक देखिने चिरा पहिल्यै छन् — घरले संकेत दिइरहेको छ।"});
+  if(state.anchor!=="yes")flags.push({en:"Unanchored water tank / parapet can fall even if the house stands.",
+    ne:"नबाँधिएको ट्याङ्की/प्यारापेट घर नढले पनि खस्न सक्छ।"});
+  if(state.soil==="river"||state.soil==="slope")flags.push({en:"Slope / riverbank site adds landslide or ground-failure risk on top of shaking.",
+    ne:"भिरालो/नदी किनारले हल्लाइसँगै पहिरो वा जमिन भासिने जोखिम थप्छ।"});
+  if(masonry&&Number(state.storeys)>=4)flags.push({en:"4+ storey masonry without a frame is very vulnerable.",
+    ne:"फ्रेम बिना ४+ तले गाह्रो घर अत्यन्त जोखिमपूर्ण हुन्छ।"});
+  return flags;
+}
+</script>
+<script>
+"use strict";
+/* Prioritized retrofit plan. Costs are rough NPR bands for a typical
+   house (labelled as such in the UI) — planning aids, not quotations. */
+function buildPlan(state){
+  const first=[],next=[],eng=[];const masonry=state.structure!=="rcc";
+  const item=(arr,en,ne,den,dne,cost)=>arr.push({title:{en,ne},detail:{en:den,ne:dne},cost});
+
+  if(state.anchor!=="yes")
+    item(first,"Anchor the water tank; secure or remove loose parapet","पानी ट्याङ्की बाँध्नुहोस्; खुकुलो प्यारापेट सुरक्षित गर्नुहोस् वा हटाउनुहोस्",
+      "Steel straps/bolts for the tank, bracing or careful removal of loose parapet bricks. Cheapest life-safety fix there is.",
+      "ट्याङ्कीका लागि स्टिल पट्टा/बोल्ट, खुकुलो प्यारापेट इँटाको टेको वा सावधानीपूर्वक हटाउने। सबैभन्दा सस्तो जीवन-सुरक्षा सुधार।",
+      "NPR 5,000–30,000");
+  item(first,"Family earthquake drill + clear exit route","परिवार भूकम्प अभ्यास + निस्कने बाटो सफा राख्नुहोस्",
+    "Agree a safe open meeting point, keep stairs/exits unblocked, secure tall furniture and gas cylinders, keep documents and a torch in one grab-bag.",
+    "सुरक्षित खुला भेट्ने ठाउँ तोक्नुहोस्, भर्‍याङ/ढोका नछेक्नुहोस्, अग्ला फर्निचर र ग्यास सिलिन्डर बाँध्नुहोस्, कागजात र टर्च एउटै झोलामा राख्नुहोस्।",
+    "NPR 0–5,000");
+  if(state.cracks==="diag"||state.cracks==="wide")
+    item(eng,"Engineer inspection of the cracks — before any plastering over them","चिराको इन्जिनियर निरीक्षण — प्लास्टरले छोप्नुअघि",
+      "Diagonal/wide cracks can mean the structure is already damaged or settling. An engineer must judge whether stitching, mesh-reinforced plaster, or bigger strengthening is needed. Plaster alone hides the warning.",
+      "छड्के/ठूला चिराले संरचना पहिल्यै क्षतिग्रस्त वा धसिएको संकेत गर्छ। सिलाइ, जाली प्लास्टर वा ठूलो सुदृढीकरण चाहिन्छ कि इन्जिनियरले निर्णय गर्नुपर्छ। प्लास्टरले मात्र चेतावनी लुकाउँछ।",
+      "Inspection NPR 10,000–40,000; repair after assessment");
+  if(state.soft==="yes")
+    item(eng,"Fix the soft storey (engineer-designed)","सफ्ट स्टोरी सुधार (इन्जिनियर डिजाइन)",
+      "Options an engineer may design: new shear walls/infill panels in the open floor, column jacketing, or steel bracing. Never just add random brick walls — badly placed infill can make twisting worse.",
+      "इन्जिनियरले डिजाइन गर्न सक्ने विकल्प: खुला तलामा नयाँ सियर वाल/इन्फिल, पिल्लर ज्याकेटिङ, वा स्टिल ब्रेसिङ। आफैं जथाभावी इँटा गाह्रो नथप्नुहोस् — गलत ठाउँको गाह्रोले बटाराइ बढाउन सक्छ।",
+      "NPR 3,00,000–10,00,000+ (design-dependent)");
+  if(masonry&&state.bands!=="yes")
+    item(eng,"Add seismic bands / stitching to tie walls together","गाह्रो बाँध्न भूकम्पीय ब्यान्ड / सिलाइ थप्नुहोस्",
+      "Retrofit RCC bands at lintel and roof level, corner stitching and through-stones/headers in stone walls, designed by an engineer and built by a trained mason. This is the single biggest upgrade for masonry houses.",
+      "लिन्टेल र छाना तहमा RCC ब्यान्ड, कुना सिलाइ र ढुङ्गा गाह्रोमा थ्रु-स्टोन, इन्जिनियर डिजाइन र तालिमप्राप्त मिस्त्रीबाट। गाह्रो घरका लागि सबैभन्दा ठूलो सुधार यही हो।",
+      "NPR 80,000–2,50,000");
+  if(state.roof==="slab"&&masonry)
+    item(next,"Lighten or properly tie the heavy roof","गह्रौं छाना हल्का बनाउनुहोस् वा राम्ररी बाँध्नुहोस्",
+      "Replacing an RCC slab with CGI sheet on a tied frame removes a lot of shaking force from weak walls. If the slab stays, an engineer should check wall strength and roof-to-wall connection.",
+      "RCC स्ल्याब हटाएर बाँधिएको फ्रेममा जस्तापाता राख्दा कमजोर गाह्रोमाथिको हल्लाइ बल धेरै घट्छ। स्ल्याब राख्ने हो भने इन्जिनियरले गाह्रो बल र छाना-गाह्रो जोडाइ जाँच्नुपर्छ।",
+      "NPR 60,000–2,00,000");
+  if(state.roof==="tile")
+    item(next,"Tie down tile/slate roof and lighten if possible","टायल/स्लेट छाना बाँध्नुहोस्, सके हल्का बनाउनुहोस्",
+      "Fix loose tiles/slates, tie the roof frame to the walls with straps, and consider CGI sheet when re-roofing — lighter is safer on masonry.",
+      "खुकुला टायल/स्लेट कस्नुहोस्, छाना फ्रेम पट्टाले गाह्रोमा बाँध्नुहोस्, छाना फेर्दा जस्तापाता सोच्नुहोस् — गाह्रोमा हल्का नै सुरक्षित।",
+      "NPR 15,000–80,000");
+  if(state.openings!=="normal")
+    item(next,"Strengthen around large openings","ठूला झ्याल-ढोका वरिपरि बलियो बनाउनुहोस्",
+      "Add lintel/sill bands, corner reinforcement, or partially infill oversized openings — especially openings close to corners.",
+      "लिन्टेल/सिल ब्यान्ड, कुना सुदृढीकरण, वा अति ठूला खुला भाग आंशिक भर्ने — विशेषगरी कुना नजिकका।",
+      "NPR 20,000–90,000");
+  if(state.plan==="l"||state.plan==="t"||state.plan==="irr"||state.regularity!=="reg")
+    item(eng,"Engineer review of irregular shape / offsets","अनियमित आकार / नमिलेको भागको इन्जिनियर समीक्षा",
+      "L/T/irregular plans and offset columns cause twisting. An engineer may suggest a separation joint, local strengthening, or bracing at the re-entrant corners.",
+      "L/T/अनियमित नक्सा र नमिलेका पिल्लरले बटाराइ ल्याउँछ। इन्जिनियरले सेपरेसन जोइन्ट, स्थानीय सुदृढीकरण वा कुना ब्रेसिङ सुझाउन सक्छन्।",
+      "Assessment NPR 15,000–50,000; works vary");
+  if(state.soil!=="firm")
+    item(next,"Site drainage and ground check","जमिनको पानी निकास र जमिन जाँच",
+      "Keep rainwater away from foundations (drains, apron, no ponding), check retaining walls on slopes, and ask an engineer about soil/foundation if cracks suggest settlement. Riverbank houses also need a flood plan.",
+      "वर्षाको पानी जगबाट टाढा राख्नुहोस् (नाला, एप्रोन, पानी नजम्ने), भिरालोमा रिटेनिङ वाल जाँच्नुहोस्, धसाइको शंका भए माटो/जगबारे इन्जिनियरलाई सोध्नुहोस्। नदी किनारका घरलाई बाढी योजना पनि चाहिन्छ।",
+      "NPR 10,000–1,50,000 (retaining works more)");
+  if(state.age==="old"||state.age==="vold")
+    item(next,"Repointing, material check and maintenance","जोडाइ मर्मत, सामग्री जाँच र सम्भार",
+      "Repoint eroded mortar joints with cement mortar, repair roof leaks before they rot timber/steel, and have an engineer sample-check brick/mortar/concrete strength in very old houses.",
+      "खिइएको मसला जोडाइ सिमेन्ट मसलाले भर्नुहोस्, काठ/स्टिल कुहिनुअघि छाना चुहावट मर्मत गर्नुहोस्, धेरै पुरानो घरमा इन्जिनियरबाट इँटा/मसला/कंक्रिट बल जाँच गराउनुहोस्।",
+      "NPR 25,000–1,20,000");
+  if(masonry&&Number(state.storeys)>=3)
+    item(eng,"Do not add floors; engineer check of tall masonry","तला नथप्नुहोस्; अग्लो गाह्रो घरको इन्जिनियर जाँच",
+      "Each added floor multiplies shaking force on walls that were never designed for it. Get an engineer to assess before any vertical extension — or any change of use to shop/school/hostel.",
+      "थपिएको हरेक तलाले त्यसका लागि डिजाइन नभएका गाह्रोमा हल्लाइ बल गुणा गर्छ। तला थप्नुअघि — वा पसल/विद्यालय/होस्टेल बनाउनुअघि — इन्जिनियर मूल्याङ्कन गराउनुहोस्।",
+      "Assessment NPR 15,000–60,000");
+  if(state.structure==="rcc"&&state.soft==="no"&&state.cracks==="none")
+    item(next,"Protect what makes it strong","बलियो बनाउने कुरा जोगाउनुहोस्",
+      "Never cut or remove columns/beams for doors or shops, don't add a floor or heavy tank without an engineer, keep concrete cover/rebar from rusting, and re-check after any strong shaking.",
+      "ढोका/पसलका लागि पिल्लर/बिम कहिल्यै नकाट्नुहोस्, इन्जिनियर बिना तला वा गह्रौं ट्याङ्की नथप्नुहोस्, फलाम खिया लाग्न नदिनुहोस्, ठूलो हल्लाइपछि पुनः जाँच्नुहोस्।",
+      "NPR 0–20,000 / year maintenance");
+  item(next,"Re-screen after any change or strong earthquake","परिवर्तन वा ठूलो भूकम्पपछि पुनः जाँच्नुहोस्",
+    "New cracks, a new floor, a new shop shutter, or a strong shake all change the answer. Run this checker again and compare.",
+    "नयाँ चिरा, नयाँ तला, नयाँ सटर वा ठूलो हल्लाइले उत्तर बदल्छ। यो जाँच फेरि चलाएर तुलना गर्नुहोस्।",
+    "Free");
+  return {first,next,eng};
+}
+const ENGINEER_WHEN=[
+ {en:"Diagonal or wide cracks, leaning walls, doors/windows suddenly jamming, or visible settlement.",
+  ne:"छड्के वा ठूला चिरा, ढल्किएका गाह्रो, ढोका-झ्याल अचानक अड्किने, वा देखिने धसाइ।"},
+ {en:"Open shop/parking ground floor (soft storey), especially with 2+ floors above.",
+  ne:"खुला पसल/पार्किङ भुइँ तला (सफ्ट स्टोरी), विशेषगरी माथि २+ तला भए।"},
+ {en:"Before adding a floor, removing a wall/column, or changing use (home → shop, school, hostel).",
+  ne:"तला थप्नुअघि, गाह्रो/पिल्लर हटाउनुअघि, वा प्रयोग बदल्नुअघि (घर → पसल, विद्यालय, होस्टेल)।"},
+ {en:"Stone or brick masonry of 3+ storeys, or any house scoring D/E here.",
+  ne:"३+ तले ढुङ्गा वा इँटा गाह्रो घर, वा यहाँ D/E स्कोर आएको कुनै घर।"},
+ {en:"House on a slope, riverbank, or soft/filled soil with cracks or retaining-wall movement.",
+  ne:"भिरालो, नदी किनार वा नरम/भरेको माटोमा चिरा वा रिटेनिङ वाल सरेको घर।"},
+ {en:"After any earthquake that leaves new cracks — before repairing or re-occupying damaged rooms.",
+  ne:"नयाँ चिरा छाड्ने कुनै भूकम्पपछि — मर्मत वा क्षतिग्रस्त कोठामा फेरि बस्नुअघि।"},
+ {en:"Buying an old house: a pre-purchase structural inspection is far cheaper than a retrofit surprise.",
+  ne:"पुरानो घर किन्नुअघि: खरिदअघिको संरचना निरीक्षण मर्मतको अचम्मभन्दा धेरै सस्तो पर्छ।"}
+];
+</script>
+<script>
+"use strict";
+/* ---- Live SVG house elevation (pure string builder, testable) ---- */
+function houseSVG(s){
+  const storeys=Number(s.storeys), W=420,H=330;
+  const groundY=s.soil==="slope"?292:300;
+  const floorH=Math.min(62,Math.floor(215/storeys));
+  const houseW=s.plan==="rect"?230:250, x0=(W-houseW)/2, topY=groundY-storeys*floorH;
+  const wallFill=s.structure==="stone"?"#cbb99b":s.structure==="brick"?"#d99a7c":s.structure==="mixed"?"#d8c39a":"#f2e3c2";
+  let g="";
+  /* sky sun + hills */
+  g+='<circle cx="368" cy="42" r="20" fill="#f6c453"/><circle cx="368" cy="42" r="28" fill="#f6c453" opacity=".25"/>';
+  g+='<path d="M0 300 L70 238 L140 300 Z" fill="#b9d3ae"/><path d="M300 300 L375 228 L420 300 Z" fill="#a9c79b"/>';
+  /* ground */
+  if(s.soil==="slope") g+='<path d="M0 318 L420 272 L420 330 L0 330 Z" fill="#9a7b4f"/>';
+  else g+='<rect x="0" y="300" width="420" height="30" fill="#9a7b4f"/>';
+  if(s.soil==="river") g+='<path d="M0 312 q30 -8 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V330 H0 Z" fill="#5aa7c7" opacity=".85"/>';
+  if(s.soil==="soft") g+='<ellipse cx="70" cy="312" rx="46" ry="7" fill="#7c6238" opacity=".6"/><ellipse cx="355" cy="314" rx="40" ry="6" fill="#7c6238" opacity=".6"/>';
+  /* body per floor */
+  for(let i=0;i<storeys;i++){
+    const y=groundY-(i+1)*floorH, ground=i===0;
+    const open=ground&&s.soft==="yes";
+    g+='<rect x="'+x0+'" y="'+y+'" width="'+houseW+'" height="'+floorH+'" fill="'+(open?"#efe6d2":wallFill)+'" stroke="#8a6d4b" stroke-width="2"/>';
+    if(s.structure==="stone"&&!open){
+      for(let r=0;r<3;r++)for(let c=0;c<6;c++)
+        g+='<rect x="'+(x0+8+c*(houseW-16)/6+((r%2)*9))+'" y="'+(y+7+r*(floorH-12)/3)+'" width="'+((houseW-30)/6)+'" height="'+((floorH-18)/3)+'" rx="5" fill="none" stroke="#a68f68" stroke-width="1.4"/>';
+    }
+    if(s.structure==="brick"&&!open){
+      for(let r=1;r<4;r++)g+='<line x1="'+x0+'" y1="'+(y+r*floorH/4)+'" x2="'+(x0+houseW)+'" y2="'+(y+r*floorH/4)+'" stroke="#b97a5c" stroke-width="1.2"/>';
+    }
+    if(s.structure==="rcc"||s.structure==="mixed"){
+      [x0+4,x0+houseW/2-4,x0+houseW-12].forEach(cx=>
+        g+='<rect x="'+cx+'" y="'+y+'" width="9" height="'+floorH+'" fill="#c9ccd1" stroke="#8f959c" stroke-width="1"/>');
+    }
+    if(s.bands==="yes"||(s.bands==="partial"&&i===storeys-1))
+      g+='<rect x="'+(x0-3)+'" y="'+(y+floorH-7)+'" width="'+(houseW+6)+'" height="7" fill="#14655c"/>';
+    if(open){
+      /* shop shutters + slim pillars: the soft storey, made visible */
+      g+='<rect x="'+(x0+14)+'" y="'+(y+12)+'" width="'+(houseW/2-24)+'" height="'+(floorH-12)+'" fill="#9fb3bd" stroke="#6d828d"/>';
+      g+='<rect x="'+(x0+houseW/2+10)+'" y="'+(y+12)+'" width="'+(houseW/2-24)+'" height="'+(floorH-12)+'" fill="#9fb3bd" stroke="#6d828d"/>';
+      for(let r=0;r<4;r++){
+        g+='<line x1="'+(x0+14)+'" y1="'+(y+20+r*10)+'" x2="'+(x0+houseW/2-10)+'" y2="'+(y+20+r*10)+'" stroke="#6d828d"/>';
+        g+='<line x1="'+(x0+houseW/2+10)+'" y1="'+(y+20+r*10)+'" x2="'+(x0+houseW-14)+'" y2="'+(y+20+r*10)+'" stroke="#6d828d"/>';
+      }
+      g+='<rect x="'+(x0+houseW/2-26)+'" y="'+(y+2)+'" width="52" height="11" rx="2" fill="#b33a2b"/><text x="'+(x0+houseW/2)+'" y="'+(y+11)+'" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="bold">SHOP</text>';
+    }else{
+      const winW=s.openings==="vlarge"?44:s.openings==="large"?36:27;
+      const winH=Math.min(floorH-20,s.openings==="normal"?26:34);
+      const wy=y+(floorH-winH)/2;
+      const wins=ground?[x0+26,x0+houseW-26-winW]:[x0+24,x0+houseW/2-winW/2,x0+houseW-24-winW];
+      wins.forEach(wx=>{
+        g+='<rect x="'+wx+'" y="'+wy+'" width="'+winW+'" height="'+winH+'" fill="#bfe0ee" stroke="#6d828d" stroke-width="1.6"/>';
+        g+='<line x1="'+(wx+winW/2)+'" y1="'+wy+'" x2="'+(wx+winW/2)+'" y2="'+(wy+winH)+'" stroke="#6d828d"/>';
+      });
+      if(ground)g+='<rect x="'+(x0+houseW/2-15)+'" y="'+(y+floorH-42)+'" width="30" height="42" fill="#7a4a2b" stroke="#5d3820"/><circle cx="'+(x0+houseW/2+9)+'" cy="'+(y+floorH-21)+'" r="2.4" fill="#f6c453"/>';
+    }
+  }
+  /* cracks */
+  if(s.cracks==="diag"||s.cracks==="wide"){
+    const cy=groundY-floorH;
+    g+='<path d="M'+(x0+34)+' '+cy+' l14 16 l-9 12 l15 14" fill="none" stroke="#b3261e" stroke-width="'+(s.cracks==="wide"?3.4:2.2)+'"/>';
+    g+='<path d="M'+(x0+houseW-40)+' '+(cy-floorH+8)+' l-13 15 l10 11 l-14 13" fill="none" stroke="#b3261e" stroke-width="'+(s.cracks==="wide"?3.4:2.2)+'"/>';
+  }else if(s.cracks==="hair"){
+    g+='<path d="M'+(x0+40)+' '+(groundY-floorH+6)+' l10 12 l-6 9" fill="none" stroke="#c98a2d" stroke-width="1.3"/>';
+  }
+  /* roof */
+  if(s.roof==="slab"){
+    g+='<rect x="'+(x0-12)+'" y="'+(topY-13)+'" width="'+(houseW+24)+'" height="13" rx="2" fill="#9aa0a6" stroke="#767c83"/>';
+    /* parapet */
+    g+='<rect x="'+(x0-12)+'" y="'+(topY-27)+'" width="10" height="15" fill="#c08552"/><rect x="'+(x0+houseW+2)+'" y="'+(topY-27)+'" width="10" height="15" fill="#c08552"/>';
+    if(s.anchor==="none")g+='<rect x="'+(x0+houseW+4)+'" y="'+(topY-40)+'" width="9" height="13" fill="#c08552" transform="rotate(18 '+(x0+houseW+8)+' '+(topY-28)+')"/>';
+  }else{
+    const roofFill=s.roof==="cgi"?"#7fb069":"#a85b3f";
+    g+='<path d="M'+(x0-18)+' '+topY+' L'+(W/2)+' '+(topY-52)+' L'+(x0+houseW+18)+' '+topY+' Z" fill="'+roofFill+'" stroke="#5d6b52" stroke-width="2"/>';
+    for(let i=1;i<6;i++){
+      const t=i/6;
+      g+='<line x1="'+(x0-18+(W/2-x0+18)*t)+'" y1="'+(topY-52*t)+'" x2="'+(x0+houseW+18-(x0+houseW+18-W/2)*t)+'" y2="'+(topY-52*t)+'" stroke="rgba(0,0,0,.18)"/>';
+    }
+  }
+  /* water tank */
+  const tankY=s.roof==="slab"?topY-13-34:topY-58;
+  const tankX=x0+houseW-58;
+  g+='<rect x="'+tankX+'" y="'+tankY+'" width="42" height="34" rx="5" fill="#2b2b2b"/><rect x="'+(tankX+4)+'" y="'+(tankY-6)+'" width="34" height="7" rx="3" fill="#444"/>';
+  if(s.anchor==="yes"){
+    g+='<line x1="'+tankX+'" y1="'+(tankY+8)+'" x2="'+(tankX+42)+'" y2="'+(tankY+26)+'" stroke="#f6c453" stroke-width="3"/>';
+    g+='<line x1="'+(tankX+42)+'" y1="'+(tankY+8)+'" x2="'+tankX+'" y2="'+(tankY+26)+'" stroke="#f6c453" stroke-width="3"/>';
+  }else{
+    g+='<text x="'+(tankX+21)+'" y="'+(tankY-12)+'" font-size="15" text-anchor="middle">⚠️</text>';
+  }
+  /* plan-shape mini icon */
+  const px=18,py=18,ps=34;let planPath="";
+  if(s.plan==="rect")planPath="M"+px+" "+py+" h"+ps+" v"+ps+" h-"+ps+" Z";
+  else if(s.plan==="l")planPath="M"+px+" "+py+" h"+ps+" v"+(ps*0.55)+" h-"+(ps*0.5)+" v"+(ps*0.45)+" h-"+(ps*0.5)+" Z";
+  else if(s.plan==="t")planPath="M"+px+" "+py+" h"+ps+" v"+(ps*0.4)+" h-"+(ps*0.32)+" v"+(ps*0.6)+" h-"+(ps*0.36)+" v-"+(ps*0.6)+" h-"+(ps*0.32)+" Z";
+  else planPath="M"+px+" "+(py+8)+" l14 -8 l12 10 l10 -4 l-4 16 l8 12 l-20 6 l-8 -12 l-14 4 Z";
+  g+='<rect x="10" y="10" width="50" height="50" rx="8" fill="rgba(255,255,255,.82)" stroke="#d8cdb2"/>';
+  g+='<path d="'+planPath+'" fill="#e07b39" opacity=".85"/>';
+  g+='<text x="35" y="72" font-size="8.5" text-anchor="middle" fill="#68737d">plan</text>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+g+'</svg>';
+}
+
+function summaryText(state,lang){
+  const r=computeScore(state),t=I18N[lang];
+  const lines=["Bhukampa-Ready Ghar — "+t.scoreWord+" "+r.score+"/100 ("+t.gradeWord+" "+r.grade+": "+GRADE_TEXT[r.grade][lang][0]+")"];
+  for(const f of FIELDS)lines.push("- "+f.label[lang]+": "+optionOf(f.key,state[f.key])[lang]);
+  const flags=redFlags(state);
+  if(flags.length){lines.push(t.redFlags);flags.forEach(f=>lines.push("  * "+f[lang]));}
+  const plan=buildPlan(state);
+  const add=(title,items)=>{if(items.length){lines.push(title);items.forEach(i=>lines.push("  * "+i.title[lang]+" ("+t.roughCost+": "+i.cost+")"));}};
+  add(t.doFirst,plan.first);add(t.doNext,plan.next);add(t.engineerNeeded,plan.eng);
+  lines.push(lang==="ne"?"प्रारम्भिक जाँच मात्र — संरचनात्मक सुरक्षा प्रमाणपत्र होइन।":"Screening only — not a structural safety certification.");
+  lines.push("https://www.saudprakash.com.np");
+  return lines.join("\n");
+}
+
+/* ---- DOM wiring (browser only) ---- */
+if(typeof document!=="undefined"){
+  let lang="en";const state=Object.assign({},DEFAULT_STATE);
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  function buildControls(){
+    const box=$("controls");box.innerHTML="";
+    for(const f of FIELDS){
+      const div=document.createElement("div");div.className="field";
+      const lab=document.createElement("label");lab.className="flabel";lab.textContent=f.label[lang];
+      const hint=document.createElement("p");hint.className="hint";hint.textContent=f.hint[lang];
+      div.appendChild(lab);div.appendChild(hint);
+      if(f.type==="seg"){
+        const seg=document.createElement("div");seg.className="seg";seg.setAttribute("role","group");seg.setAttribute("aria-label",f.label[lang]);
+        for(const o of f.options){
+          const b=document.createElement("button");b.type="button";b.textContent=o[lang];
+          b.setAttribute("aria-pressed",state[f.key]===o.v?"true":"false");
+          b.addEventListener("click",()=>{state[f.key]=o.v;clearPresets();buildControls();render();});
+          seg.appendChild(b);
+        }
+        div.appendChild(seg);
+      }else{
+        const sel=document.createElement("select");sel.setAttribute("aria-label",f.label[lang]);
+        for(const o of f.options){
+          const op=document.createElement("option");op.value=o.v;op.textContent=o[lang];
+          if(state[f.key]===o.v)op.selected=true;
+          sel.appendChild(op);
+        }
+        sel.addEventListener("change",()=>{state[f.key]=sel.value;clearPresets();render();});
+        div.appendChild(sel);
+      }
+      box.appendChild(div);
+    }
+  }
+  function clearPresets(){document.querySelectorAll(".preset").forEach(b=>b.setAttribute("aria-pressed","false"));}
+  function planGroup(title,tagClass,items){
+    if(!items.length)return "";
+    let h='<div class="plan-group"><h3><span class="tag '+tagClass+'">'+esc(title)+'</span></h3>';
+    for(const i of items)
+      h+='<div class="plan-item"><p class="ptitle">'+esc(i.title[lang])+'</p><p class="pdetail">'+esc(i.detail[lang])+'</p><p class="pcost">'+esc(I18N[lang].roughCost)+": "+esc(i.cost)+"</p></div>";
+    return h+"</div>";
+  }
+  function render(){
+    const r=computeScore(state);
+    $("houseBox").innerHTML=houseSVG(state);
+    const dial=$("dial");dial.className="dial grade"+r.grade;
+    $("gradeLetter").textContent=r.grade;
+    $("scoreNum").textContent=r.score+" / 100";
+    $("gradeLabel").textContent=GRADE_TEXT[r.grade][lang][0];
+    $("gradeDesc").textContent=GRADE_TEXT[r.grade][lang][1];
+    const fill=$("meterFill");fill.style.width=r.score+"%";
+    fill.style.background={A:"#1e7d46",B:"#4c9a4c",C:"#b97d10",D:"#d35400",E:"#b3261e"}[r.grade];
+    const flags=redFlags(state);
+    $("flagsBox").innerHTML=flags.length
+      ?'<div class="flags"><h3>'+esc(I18N[lang].redFlags)+'</h3><ul>'+flags.map(f=>"<li>"+esc(f[lang])+"</li>").join("")+"</ul></div>"
+      :'<div class="noflags">'+esc(I18N[lang].noFlags)+"</div>";
+    const maxD=Math.max(1,...r.rows.map(x=>x.deduct));
+    $("breakdown").innerHTML=r.rows.map(row=>{
+      const d=Math.round(row.deduct);
+      return "<li><span>"+esc(row.label[lang])+'</span><span class="pts '+(d>0?"bad":"ok")+'">−'+d+'</span><span class="bar"><div style="width:'+Math.round(row.deduct/maxD*100)+'%"></div></span></li>';
+    }).join("");
+    const plan=buildPlan(state);
+    $("plan").innerHTML=planGroup(I18N[lang].doFirst,"first",plan.first)
+      +planGroup(I18N[lang].doNext,"next",plan.next)
+      +planGroup(I18N[lang].engineerNeeded,"eng",plan.eng);
+    $("engineerList").innerHTML=ENGINEER_WHEN.map(e=>"<li>"+esc(e[lang])+"</li>").join("");
+  }
+  function applyLang(){
+    document.documentElement.lang=lang==="ne"?"ne":"en";
+    document.querySelectorAll("[data-i18n]").forEach(el=>{
+      const k=el.getAttribute("data-i18n");
+      if(I18N[lang][k]!==undefined)el.innerHTML=I18N[lang][k];
+    });
+    $("langEn").setAttribute("aria-pressed",lang==="en"?"true":"false");
+    $("langNe").setAttribute("aria-pressed",lang==="ne"?"true":"false");
+    buildControls();render();
+  }
+  function toast(msg){
+    const t=$("toast");t.textContent=msg;t.classList.add("show");
+    setTimeout(()=>t.classList.remove("show"),2600);
+  }
+  $("langEn").addEventListener("click",()=>{lang="en";applyLang();});
+  $("langNe").addEventListener("click",()=>{lang="ne";applyLang();});
+  document.querySelectorAll(".preset").forEach(b=>{
+    b.addEventListener("click",()=>{
+      Object.assign(state,PRESETS[b.getAttribute("data-preset")]);
+      clearPresets();b.setAttribute("aria-pressed","true");
+      buildControls();render();
+      document.querySelector(".visualcol").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+  $("printBtn").addEventListener("click",()=>window.print());
+  $("copyBtn").addEventListener("click",async()=>{
+    const text=summaryText(state,lang);
+    try{await navigator.clipboard.writeText(text);toast(I18N[lang].copied);}
+    catch(e){
+      const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+      ta.select();let ok=false;
+      try{ok=document.execCommand("copy");}catch(_){}
+      ta.remove();toast(ok?I18N[lang].copied:I18N[lang].copyFail);
+    }
+  });
+  applyLang();
+}
+</script>
+</body>
+</html>
